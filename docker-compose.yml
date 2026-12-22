@@ -1,0 +1,68 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: sql-agent-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpass}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-sql_agent}
+      MYSQL_USER: ${MYSQL_APP_USER:-sql_app}
+      MYSQL_PASSWORD: ${MYSQL_APP_PASSWORD:-apppass}
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./docker/mysql-init.sql:/docker-entrypoint-initdb.d/01-init.sql
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  phpmyadmin:
+    image: phpmyadmin:5.2
+    container_name: sql-agent-phpmyadmin
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      PMA_HOST: mysql
+      PMA_USER: root
+      PMA_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpass}
+    ports:
+      - "8080:80"
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: sql-agent-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    env_file:
+      - backend/.env
+    environment:
+      DB_BACKEND: mysql
+      DATABASE_URL: mysql+pymysql://${MYSQL_APP_USER:-sql_app}:${MYSQL_APP_PASSWORD:-apppass}@mysql:3306/${MYSQL_DATABASE:-sql_agent}?charset=utf8mb4
+      READONLY_DATABASE_URL: mysql+pymysql://sql_ro:roselect@mysql:3306/${MYSQL_DATABASE:-sql_agent}?charset=utf8mb4
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: sql-agent-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      VITE_API_BASE: http://localhost:8000
+    ports:
+      - "5173:5173"
+
+volumes:
+  mysql_data:
