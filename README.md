@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Self-Correcting Multilingual SQL & Data Analyst Agent
 
 Ask questions about your CSV data in **English, Hindi, Marathi, Bengali, Tamil, Telugu, Gujarati, Kannada, Malayalam, Punjabi, Urdu — or romanized Hinglish** — and get a validated, self-correcting SQL query, interactive Recharts visualization (Bar / Line / Pie / Table), localized AI insight, and full **LangGraph execution trace**.
@@ -34,3 +35,6 @@ docker compose up --build
 - **SQL Security** (`backend/security.py`): `sqlglot` AST parsing, `SELECT`-only enforcement, keyword/comment blocklist, automatic `LIMIT` cap, and execution over a **read-only** database connection.
 - **Multilingual Support** (`backend/language.py`, `frontend/src/i18n.ts`): Unicode script detection, Hinglish keyword heuristics, manual override, and RTL support for Urdu.
 - **Frontend** (`frontend/src/App.jsx`, `ChartRenderer.jsx`): React + Vite + Tailwind CSS + Recharts (Bar, Line, Pie, Table) + collapsible LangGraph trace.
+=======
+# Multilingual-SQL-Data-Analyst
+>>>>>>> a9545296b0a6e169b919d42b655b5ad83207e0c7
